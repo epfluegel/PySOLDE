@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use PySOLDE in your research or teaching, please cite the software and any relevant publications."
+type: software
+title: PySOLDE
+authors:
+  - family-names: Pflügel
+    given-names: Eckhard
+version: "0.1.0"
+license: MIT
+abstract: "PySOLDE provides symbolic tools for local analysis of pseudolinear systems and linear programming, including Moser reduction and the simplex method."
