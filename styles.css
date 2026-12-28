@@ -226,6 +226,13 @@ header nav a:is(#symbolicLink,#decisionLink,#downloadsLink)[aria-current]{text-d
 .breadcrumb a{text-underline-offset:3px}
 .zoomed > .card:not(.focusedCard),.zoomed > p,.zoomed .toggleCards,.focusedCard > summary{display:none}
 .zoomed h1:focus{outline:none}
+#moserIntro{margin-bottom:16px}
+#moserIntro:has(+ #reduction.focusedCard){display:block}
+.focusedCard > .content:has(.focusedCard) > :not(.focusedCard,#catalogue),
+#catalogue:has(> .focusedCard) > :not(.focusedCard),
+.focusedCard .focusedCard > summary{display:none}
+#decision > .card > .content > .sample.focusedCard{margin:0;border:0;padding:0}
+#decision > .card > .content > .sample.focusedCard > :not(summary){margin-inline:0}
 
 #decision > .card > .content > .sample{margin-top:12px;padding:0;background:white;border:1px solid #d7e1ee;min-width:0}
 #decision > .card > .content > .sample:first-child{margin-top:0}
@@ -261,3 +268,9 @@ header nav a:is(#symbolicLink,#decisionLink,#downloadsLink)[aria-current]{text-d
 #epsMatrices td{padding:0;border:0}
 #epsMatrices input{width:clamp(44px,10vw,64px);padding:6px 2px;text-align:center;font:inherit;border:1px solid #96b6b0;border-radius:5px}
 #epsNew{background:white;color:#11675e;border:1px solid #80aba5}
+
+.bibliography{margin:0;padding-left:2em;line-height:1.6}
+.bibliography li{padding:8px;border-radius:6px}
+.bibliography li::marker{content:"[" counter(list-item) "] ";color:#11675e}
+.bibliography li:target{background:#e2f3ee;outline:1px solid #96b6b0}
+.bibliography a{font-weight:600;text-underline-offset:3px}

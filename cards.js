@@ -37,8 +37,7 @@ function initialiseCards(page){
   return restored;
 }
 
-// Only direct children of the page are zoom targets. Keep their live DOM and
-// remember the disclosure state separately from the temporary focused view.
+// Zoom in place so calculator inputs, worker sessions and results stay live.
 function initialiseZoom(page){
   const heading = page.querySelector("h1");
   const parentTitle = heading.textContent;
@@ -47,49 +46,71 @@ function initialiseZoom(page){
   crumb.className = "breadcrumb";
   crumb.setAttribute("aria-label", "Breadcrumb");
   crumb.hidden = true;
-  const up = document.createElement("a");
-  up.href = "#" + route;
-  up.textContent = "↑ " + parentTitle;
-  crumb.append(up);
   page.prepend(crumb);
 
   const targets = new Map();
-  for(const card of page.querySelectorAll(":scope > details.card")){
-    const title = card.querySelector(":scope > summary .card-title");
+  function register(card, title, hash, parent){
     const link = document.createElement("a");
     link.className = "zoomLink";
     link.textContent = title.textContent;
     link.title = "Open " + link.textContent + " as a page";
-    // Preserve the original Linear Programming bookmark.
-    link.href = card.id === "simplex" ? "#decision/linear-programming" : "#"+route+"/zoom/"+card.id;
+    link.href = hash;
     title.replaceChildren(link);
-    targets.set(link.hash, {card, link});
+    const target = {card, link, parent};
+    targets.set(hash, target);
+    return target;
+  }
+  for(const card of page.querySelectorAll(":scope > details.card")){
+    // Preserve the original Linear Programming bookmark.
+    const hash = card.id === "simplex" ? "#decision/linear-programming" : "#"+route+"/zoom/"+card.id;
+    const parent = register(card, card.querySelector(":scope > summary .card-title"), hash);
+    for(const child of card.querySelectorAll(":scope > .content > details.sample, :scope > .content > #catalogue > details.familyGroup")){
+      register(child, child.querySelector(":scope > summary > :is(h2,.familyTitle)"), hash+"/"+child.id, parent);
+    }
   }
 
+  function breadcrumb(hash, text){
+    const link = document.createElement("a");
+    link.href = hash;
+    link.textContent = text;
+    crumb.append(link);
+  }
+  function path(target){
+    return !target ? [] : target.parent ? [target.parent,target] : [target];
+  }
   let active;
   return hash => {
     const next = targets.get(hash);
     if(active === next) return Boolean(next);
-    const previous = active;
-    if(previous){
-      previous.card.open = previous.card.dataset.outlineOpen === "true";
-      delete previous.card.dataset.outlineOpen;
-      previous.card.classList.remove("focusedCard");
+    const before = path(active), after = path(next);
+    // Only restore disclosure states for levels we are actually leaving.
+    for(const {card} of before.filter(item=>!after.includes(item)).reverse()){
+      card.open = card.dataset.outlineOpen === "true";
+      delete card.dataset.outlineOpen;
+      card.classList.remove("focusedCard");
+    }
+    for(const {card} of after.filter(item=>!before.includes(item))){
+      card.dataset.outlineOpen = String(card.open);
+      card.open = true;
+      card.classList.add("focusedCard");
     }
     active = next;
     page.classList.toggle("zoomed", Boolean(next));
     crumb.hidden = !next;
+    crumb.replaceChildren();
     if(next){
-      next.card.dataset.outlineOpen = String(next.card.open);
-      next.card.open = true;
-      next.card.classList.add("focusedCard");
+      breadcrumb("#"+route, (next.parent ? "" : "↑ ")+parentTitle);
+      if(next.parent){
+        crumb.append(" › ");
+        breadcrumb(next.parent.link.hash, "↑ "+next.parent.link.textContent);
+      }
       heading.textContent = next.link.textContent;
       heading.tabIndex = -1;
       heading.focus({preventScroll:true});
     }else{
       heading.textContent = parentTitle;
       heading.removeAttribute("tabindex");
-      if(!page.hidden) previous.link.focus({preventScroll:true});
+      if(!page.hidden) before[0].link.focus({preventScroll:true});
     }
     if(!page.hidden){
       document.title = "PySOLDE · " + (next ? heading.textContent : byId(page.id+"Link").textContent);

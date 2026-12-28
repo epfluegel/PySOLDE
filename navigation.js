@@ -33,6 +33,15 @@ function showPage(restorePanels=false){
   for(const [pageId, zoom] of zoomViews){
     if(pageId !== current) zoom("");
   }
+  if(route === "symbolic" && id === "references"){
+    const entry = byId(location.hash.slice(1));
+    if(entry?.matches("#references li")){
+      zoomViews.get(current)("#symbolic/zoom/references");
+      entry.focus({preventScroll:true});
+      entry.scrollIntoView({block:"nearest"});
+      return;
+    }
+  }
   if(zoomViews.get(current)?.(location.hash)) return;
   if(route === "decision" && id === "epsilon"){
     byId("mc2").open=true;

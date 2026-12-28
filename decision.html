@@ -469,17 +469,15 @@ const simplexFeedback = (() => {
   byId("lpWater").onclick=()=>load(water);
   byId("tryWater").onclick=event=>{
     event.preventDefault();
-    if(fields.disabled) return;
-    load(water);
-    byId("simplex").open=true;
-    byId("lpMethodPanel").open=true;
-    byId("lpForm").scrollIntoView({block:"start"});
+    openInSimplex(water);
   };
   openInSimplex=problem=>{
     if(fields.disabled) return;
     load(problem);
-    if(byId("mc2").classList.contains("focusedCard")){
-      history.pushState(null,"","#decision/linear-programming");
+    const nested=byId("decision").querySelector(".focusedCard .focusedCard");
+    if(nested || byId("mc2").classList.contains("focusedCard")){
+      const panel=byId(nested ? "lpMethodPanel" : "simplex");
+      history.pushState(null,"",panel.querySelector(".zoomLink").hash);
       showPage();
     }
     byId("simplex").open=true;

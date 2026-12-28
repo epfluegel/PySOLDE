@@ -6,6 +6,6 @@ function math(target, tex, fallback, displayMode=false){
     target.textContent = fallback;
   }
 }
-for(const node of document.querySelectorAll("#guide [data-tex], #decision [data-tex], #finite [data-tex]")){
+for(const node of document.querySelectorAll("#guide [data-tex], #moserIntro [data-tex], #decision [data-tex], #finite [data-tex]")){
   math(node, node.dataset.tex, node.textContent, node.classList.contains("theory"));
 }

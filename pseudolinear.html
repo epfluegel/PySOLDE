@@ -104,6 +104,7 @@
 <p id="transferStatus" role="status"></p>
 </div>
 </div></details>
+<p id="moserIntro">The rational form of Moser’s reduction algorithm for linear differential systems is due to Barkatou <a href="#symbolic/references/barkatou-1995" aria-label="Reference 1, Barkatou">[1]</a>. For difference and <span data-tex="q">q</span>-difference systems, PySOLDE follows Broughton’s extension to pseudolinear systems <a href="#symbolic/references/broughton-2013" aria-label="Reference 2, Broughton, page 34">[2, p. 34]</a>.</p>
 <details class="card" id="reduction">
 <summary><span class="stepArrow" aria-hidden="true"></span><span class="card-title">Moser Reduction</span></summary>
 <div class="content">
@@ -138,6 +139,14 @@
 <div class="content">
 <p>Loading an example replaces your current system and sets the place. You can edit the matrix before running the reduction.</p>
 <div id="catalogue"></div>
+</div></details>
+<details class="card" id="references">
+<summary><span class="stepArrow" aria-hidden="true"></span><span class="card-title">References</span></summary>
+<div class="content">
+<ol class="bibliography">
+<li id="symbolic/references/barkatou-1995" tabindex="-1">Barkatou MA. <a href="https://doi.org/10.1145/220346.220385">A rational version of Moser’s algorithm</a>. In: Proceedings of the 1995 International Symposium on Symbolic and Algebraic Computation (ISSAC ’95). New York: ACM; 1995. p. 297–302.</li>
+<li id="symbolic/references/broughton-2013" tabindex="-1">Broughton GJ. <a href="https://eprints.kingston.ac.uk/id/eprint/26562/1/Broughton-G-J.pdf">Symbolic algorithms for the local analysis of systems of pseudo-linear equations</a> [doctoral thesis]. Kingston upon Thames: Kingston University; 2013.</li>
+</ol>
 </div></details>
 </main>
 
@@ -411,7 +420,8 @@ for(const [key, title] of Object.entries({
   const section = add(byId("catalogue"),"details");
   section.className = "familyGroup";
   section.id = "group-" + key;
-  const summary = add(section,"summary",title);
+  const summary = add(section,"summary");
+  add(summary,"span",title).className = "familyTitle";
   const options = add(library,"optgroup");
   options.label = title;
   groups[key] = {section, summary, options};
