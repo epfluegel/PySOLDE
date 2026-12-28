@@ -11,7 +11,7 @@
 <a href="download.html" id="downloadsLink">Download</a></nav></header>
 <main id="decision">
 <div class="systemTitle">
-<button class="toggleCards" aria-label="Collapse multi-criteria decision making" aria-controls="decisionIntro simplex mc2 growth" aria-expanded="true"></button>
+<button class="toggleCards" aria-label="Collapse multi-criteria decision making" aria-controls="decisionIntro simplex mc2" aria-expanded="true"></button>
 <h1>Multi-Criteria Decision Making</h1>
 </div>
 <p id="decisionIntro">PySOLDE focuses on numerical optimisation for decision making. Symbolic functionality for optimisation is still experimental. Here, the aim is to express optimal allocation as a function of generic input parameters.</p>
@@ -107,14 +107,6 @@
 <p>With equal criterion weights <span data-tex="v=(1,1)^T">v = (1, 1)ᵀ</span> and the same 110m³ limit, the optimum shifts to <span data-tex="\boldsymbol{y_1=50\mathbf{m}^3}">y₁ = 50m³</span> for households and <span data-tex="\boldsymbol{y_2=60\mathbf{m}^3}">y₂ = 60m³</span> for farms. The full £160 then goes to treatment, leaving <span data-tex="\boldsymbol{y_3=\pounds 0}">y₃ = £0</span> for additional monitoring. The weighted score is <span data-tex="\boldsymbol{V^*=430}">V* = 430</span>. Moving one cubic metre from households to farms frees £1 for monitoring but sacrifices £2 in water benefits.</p>
 </details>
 <p>Interactive MC² LP calculations are planned for a future release.</p>
-</div></details>
-<details class="card" id="growth">
-<summary><span class="stepArrow" aria-hidden="true"></span><span class="card-title">The von Neumann Growth Model</span></summary>
-<div class="content">
-<p>The matrix A records outputs and D records inputs. At a candidate growth factor λ, the matrix pencil compares outputs with the inputs needed for the next production cycle.</p>
-<div class="formula" id="growthMath"></div>
-<p>PySOLDE uses this pencil to study equilibrium prices and production activity levels.</p>
-<p>On the homepage, <span id="semipositive"></span> means that every activity level is nonnegative and at least one is positive.</p>
 </div></details>
 </main>
 
@@ -570,9 +562,6 @@ const simplexFeedback = (() => {
     });
   };
 })();
-
-math(document.getElementById("semipositive"), String.raw`y\gneqq 0`, "y ≩ 0");
-math(document.getElementById("growthMath"), "P(\\lambda) = A - \\lambda D", "P(λ) = A − λD", true);
 
 worker.addEventListener("error", event => {
   if(byId("lpFields").disabled) simplexFeedback({error:event.message});
