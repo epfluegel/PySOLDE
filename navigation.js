@@ -34,6 +34,13 @@ function showPage(restorePanels=false){
     if(pageId !== current) zoom("");
   }
   if(zoomViews.get(current)?.(location.hash)) return;
+  if(route === "decision" && id === "epsilon"){
+    byId("mc2").open=true;
+    byId("epsilonMethod").open=true;
+    byId("epsilonMethod").scrollIntoView({block:"start"});
+    if(location.hash==="#decision/epsilon/compare") byId("epsCompare").click();
+    return;
+  }
   if(restorePanels === true && restored.has(current)) return;
   if(!route) return;
   if((route === "symbolic" || route === "decision") && id){

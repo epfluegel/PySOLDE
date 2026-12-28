@@ -685,7 +685,7 @@ worker.addEventListener("error", event => {
   if(button.disabled) fail(event.message);
 });
 worker.addEventListener("message", ({data}) => {
-  if(data.operation === "simplex") return;
+  if(data.operation !== "moser") return;
   if(data.error) return fail(data.error);
   if(data.status){message.textContent = data.status; return;}
   const {latex, ...r} = data.result;

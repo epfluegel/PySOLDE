@@ -86,13 +86,17 @@
 <details class="card" id="mc2">
 <summary><span class="stepArrow" aria-hidden="true"></span><span class="card-title">Multi-Criteria, Multiple-Constraint Linear Programming (MC² LP)</span></summary>
 <div class="content">
-<p>Suppose a water authority can also spend part of its operating budget on security measures, such as monitoring pumping station control systems for unauthorised access. The activity vector <span data-tex="y">y</span> now includes spending on these defences. The authority weighs the benefits of water delivery against the expected reduction in losses from cyberattacks.</p>
-<p>The columns of <span data-tex="C">C</span> describe the two benefits per unit of activity. The columns of <span data-tex="B">B</span> give water and budget limits for different scenarios, such as a normal year and a drought. With positive weights <span data-tex="v">v</span> for the criteria and <span data-tex="u">u</span> for the scenarios, the weighted programme is</p>
+<details class="sample" id="mcProblem">
+<summary><h2>The weighted maximisation problem</h2></summary>
+<p>How should we choose the activity levels <span data-tex="y">y</span> when several criteria matter and resource limits vary across scenarios?</p>
+<p>Each column of <span data-tex="C">C</span> gives the contribution of each activity to one criterion. Each column of <span data-tex="B">B</span> gives the resource limits for one scenario. With criterion weights <span data-tex="v">v</span> and scenario weights <span data-tex="u">u</span>, the weighted programme is</p>
 <div class="theory" data-tex="V^*=\max\{v^TC^Ty : Ay\le Bu,\;y\ge 0\}.">V* = max {vᵀCᵀy : Ay ≤ Bu, y ≥ 0}.</div>
-<p>How does the optimal allocation change when the authority gives greater weight to cybersecurity or has less water available?</p>
+<p>The vector <span data-tex="Cv">Cv</span> gives the weighted benefits per unit of activity. The vector <span data-tex="Bu">Bu</span> sets the resource limits used for planning.</p>
+</details>
 <details class="sample" id="securityExample">
 <summary><h2>Water allocation and cybersecurity</h2></summary>
-<p>Keep the treatment costs and water benefits from the first example. A normal year allows 120m³ of water and a drought year 100m³. Equal scenario weights <span data-tex="u=(\tfrac12,\tfrac12)^T">u = (½, ½)ᵀ</span> give a planning limit of 110m³. The budget is £160 in either year.</p>
+<p>A water authority must decide how much water to supply to households and farms and how much to spend on security monitoring at pumping stations. How does the allocation change when the authority gives more weight to avoiding losses from cyberattacks?</p>
+<p>For households, each cubic metre costs £2 to treat and provides £5 in benefits. For farms, it costs £1 and provides £3. A normal year allows 120m³ of water and a drought year 100m³. Equal scenario weights <span data-tex="u=(\tfrac12,\tfrac12)^T">u = (½, ½)ᵀ</span> give a planning limit of 110m³. The budget is £160 in either year.</p>
 <p>Let <span data-tex="y_3">y₃</span> be the amount in pounds spent on additional security monitoring at pumping stations, up to £30. For this example, assume each pound spent avoids £1 in expected losses. With criterion weights <span data-tex="v=(1,3)^T">v = (1, 3)ᵀ</span>, the authority gives each pound of avoided losses three times the weight of a pound of water benefits.</p>
 <p>In the order households, farms and security, the three columns of <span data-tex="A">A</span> show how each activity counts towards the water limit, the total budget and the security spending cap.</p>
 <div class="sampleMatrices">
@@ -110,7 +114,50 @@
 <p>The optimal plan supplies <b><span data-tex="\boldsymbol{y_1=20\mathbf{m}^3}">y₁ = 20m³</span> to households</b> and <b><span data-tex="\boldsymbol{y_2=90\mathbf{m}^3}">y₂ = 90m³</span> to farms</b>, leaving <b><span data-tex="\boldsymbol{y_3=\pounds 30}">y₃ = £30</span> for security monitoring</b>. Its weighted score is <span data-tex="\boldsymbol{V^*=370+3(30)=460}">V* = 370 + 3(30) = 460</span>.</p>
 <p>With equal criterion weights <span data-tex="v=(1,1)^T">v = (1, 1)ᵀ</span> and the same 110m³ limit, the optimum shifts to <span data-tex="\boldsymbol{y_1=50\mathbf{m}^3}">y₁ = 50m³</span> for households and <span data-tex="\boldsymbol{y_2=60\mathbf{m}^3}">y₂ = 60m³</span> for farms. The full £160 then goes to treatment, leaving <span data-tex="\boldsymbol{y_3=\pounds 0}">y₃ = £0</span> for additional monitoring. The weighted score is <span data-tex="\boldsymbol{V^*=430}">V* = 430</span>. Moving one cubic metre from households to farms frees £1 for monitoring but sacrifices £2 in water benefits.</p>
 </details>
-<p>Interactive MC² LP calculations are planned for a future release.</p>
+<details class="sample" id="mcMethod">
+<summary><h2>Solving the weighted programme</h2></summary>
+<p>Once the weights are fixed, use <span data-tex="b=Bu">b = Bu</span> and <span data-tex="c=Cv">c = Cv</span> in the simplex method. Both plans use the same water limit of 110m³ and budget of £160.</p>
+<p>Choose a plan to replace the current simplex inputs, then select <b>Run simplex</b>. Use <b>Interactive</b> to choose the pivots yourself.</p>
+<div class="actions">
+<button type="button" id="mcSecurity">Load security weighting (1, 3)</button>
+<button type="button" id="mcEqual">Load equal weights (1, 1)</button>
+</div>
+<p>Compare the amount spent on monitoring in each optimal plan. The scores use different weights, so they cannot be compared directly.</p>
+</details>
+<details class="sample" id="epsilonMethod">
+<summary><h2>The ε-constraint method</h2></summary>
+<p>Choose one objective to optimise and set a limit ε on the other. The simplex method solves the resulting linear programme. If several solutions tie, a second solve optimises the other objective while preserving the first optimum.</p>
+<form id="epsForm">
+<fieldset id="epsFields">
+<div class="settings">
+<button type="button" id="epsNew">New problem</button>
+<button type="button" id="epsWater">Load water allocation example</button>
+<label>Rows of A<select id="epsRows"></select></label>
+<label>Columns of A<select id="epsCols"></select></label>
+</div>
+<p>Enter integers or fractions such as 3/2. The dimensions of B and C follow A. For a fixed right-hand side in the primal, enter the same vector in both columns of B. In the dual, use identical columns of C with weights summing to 1.</p>
+<div id="epsMatrices"></div>
+<div class="settings">
+<label>Perspective<select id="epsSide"><option value="primal">Primal · allocation</option><option value="dual">Dual · prices</option></select></label>
+<label><span id="epsSense"></span><select id="epsPrimary"></select></label>
+</div>
+<p id="epsModel"></p>
+<p id="epsHint"></p>
+<div class="settings">
+<label><span id="epsFirst"></span><input id="epsW1" required></label>
+<label><span id="epsSecond"></span><input id="epsW2" required></label>
+</div>
+<div class="settings">
+<label><span id="epsBound"></span><input id="epsLimit" required></label>
+<button type="submit">Solve</button>
+<button type="submit" id="epsCompare" formnovalidate>Compare thresholds</button>
+</div>
+</fieldset>
+</form>
+<div id="epsStatus" role="status"></div>
+<div id="epsTable"></div>
+<div id="epsAnswer" aria-live="polite"></div>
+</details>
 </div></details>
 </main>
 
@@ -119,7 +166,8 @@
 <script src="cards.js"></script>
 <script src="calculator.js"></script>
 <script src="editor.js"></script>
-<script>// Keep the LP draft and output independent of the Moser editor.
+<script>let openInSimplex;
+// Keep the LP draft and output independent of the Moser editor.
 const simplexFeedback = (() => {
   const fields = byId("lpFields"), grid = byId("lpGrid");
   const m = byId("lpM"), n = byId("lpN");
@@ -427,6 +475,23 @@ const simplexFeedback = (() => {
     byId("lpMethodPanel").open=true;
     byId("lpForm").scrollIntoView({block:"start"});
   };
+  openInSimplex=problem=>{
+    if(fields.disabled) return;
+    load(problem);
+    if(byId("mc2").classList.contains("focusedCard")){
+      history.pushState(null,"","#decision/linear-programming");
+      showPage();
+    }
+    byId("simplex").open=true;
+    byId("lpMethodPanel").open=true;
+    byId("lpForm").scrollIntoView({block:"start"});
+    sense.focus({preventScroll:true});
+  };
+  // Fixed weights reduce the two published scenarios to ordinary linear programmes.
+  for(const [id,weight] of [["mcSecurity","3"],["mcEqual","1"]]){
+    byId(id).onclick=()=>openInSimplex({...water,A:[["1","1","0"],["2","1","1"],["0","0","1"]],
+      b:["110","160","30"],c:["5","3",weight]});
+  }
   byId("lpForm").onsubmit=event=>{
     event.preventDefault();
     if(fields.disabled) return;
@@ -574,6 +639,239 @@ worker.addEventListener("error", event => {
 worker.addEventListener("message", ({data}) => {
   if(data.operation === "simplex") simplexFeedback(data);
 });
+
+// Both views use the same A, B and C matrices.
+(() => {
+  const form=byId("epsForm"), fields=byId("epsFields"), side=byId("epsSide");
+  const primary=byId("epsPrimary"), limit=byId("epsLimit"), status=byId("epsStatus");
+  const answer=byId("epsAnswer"), comparison=byId("epsTable");
+  const weights=[byId("epsW1"),byId("epsW2")];
+  const scenario={
+    primal:{
+      objectives:["Water benefit","Avoided losses"], defaults:["15","400"],
+      labels:["Normal year (u₁)","Drought (u₂)"], weights:["1/2","1/2"],
+      hint:"Fix the scenario weights u so they sum to 1. Enter integers or fractions. Each £1 spent on monitoring avoids £1 in expected losses.",
+      variables:["Households (m³)","Farms (m³)","Monitoring (£)"]
+    },
+    dual:{
+      objectives:["Normal-year value","Drought value"], defaults:["450","470"],
+      labels:["Water benefit (v₁)","Avoided losses (v₂)"], weights:["1","3"],
+      hint:"Fix the criterion weights v using nonnegative integers or fractions, at least one positive. Each scenario values its resources at the same three shadow prices.",
+      variables:["Water price","Treatment budget price","Monitoring cap price"]
+    }
+  };
+  const rows=byId("epsRows"), cols=byId("epsCols"), grid=byId("epsMatrices");
+  const water={
+    A:[[1,1,0],[2,1,1],[0,0,1]],
+    B:[[120,100],[160,160],[30,30]],
+    C:[[5,0],[3,0],[0,1]]
+  };
+  for(const select of [rows,cols]){
+    for(let i=1;i<=5;i++) select.add(new Option(i,i));
+    select.onchange=()=>{
+      const previous=readModel();
+      drawModel(previous);
+      useGenericLabels();
+    };
+  }
+  function readModel(){
+    const model={};
+    for(const table of grid.querySelectorAll("table")){
+      model[table.dataset.name]=Array.from(table.rows,row=>
+        Array.from(row.cells,cell=>cell.firstChild.value.trim()));
+    }
+    return model;
+  }
+  function drawModel(model){
+    grid.replaceChildren();
+    for(const [name,m,n] of [["A",+rows.value,+cols.value],["B",+rows.value,2],["C",+cols.value,2]]){
+      const table=add(grid,"table");
+      table.dataset.name=name;
+      add(table,"caption",name+"  ("+m+" × "+n+")");
+      for(let i=0;i<m;i++){
+        const row=table.insertRow();
+        for(let j=0;j<n;j++){
+          const input=add(row.insertCell(),"input");
+          input.setAttribute("aria-label",name+" row "+(i+1)+" column "+(j+1));
+          input.value=model[name]?.[i]?.[j] ?? 0;
+          input.maxLength=64;
+          input.onfocus=()=>input.select();
+        }
+      }
+    }
+    clear();
+  }
+  const generic={
+    primal:{
+      objectives:["c₁ᵀy","c₂ᵀy"], defaults:["0","0"], labels:["u₁","u₂"], weights:["1/2","1/2"],
+      hint:"The columns of C define the two objectives. Choose nonnegative weights u summing to 1 to combine the columns of B."
+    },
+    dual:{
+      objectives:["b₁ᵀx","b₂ᵀx"], defaults:["0","0"], labels:["v₁","v₂"], weights:["1","1"],
+      hint:"The columns of B define the two objectives. Choose nonnegative weights v, at least one positive, to combine the columns of C."
+    }
+  };
+  let views;
+  function useGenericLabels(){
+    if(views===generic) return;
+    views=generic;
+    chooseSide(true);
+  }
+  grid.oninput=useGenericLabels;
+  function resetModel(example){
+    views=example ? scenario : generic;
+    rows.value=cols.value=example ? 3 : 2;
+    drawModel(example ? water : {});
+    chooseSide();
+  }
+  byId("epsNew").onclick=()=>resetModel(false);
+  byId("epsWater").onclick=()=>resetModel(true);
+  const primal=()=>side.value==="primal";
+  function clear(){
+    status.textContent="";
+    answer.replaceChildren();
+    comparison.replaceChildren();
+  }
+  function chooseObjective(){
+    const view=views[side.value], i=primary.selectedIndex, j=1-i;
+    const tex=primal()
+      ? String.raw`\max\{c_${i+1}^T y : Ay\le Bu,\ c_${j+1}^T y\ge\varepsilon,\ y\ge0\}`
+      : String.raw`\min\{b_${i+1}^T x : A^T x\ge Cv,\ b_${j+1}^T x\le\varepsilon,\ x\ge0\}`;
+    math(byId("epsModel"),tex,tex,true);
+    byId("epsBound").textContent=view.objectives[j]+(primal()?" ≥ ε =":" ≤ ε =");
+    limit.value=view.defaults[i];
+    clear();
+  }
+  function chooseSide(preserve=false){
+    const index=primary.selectedIndex, threshold=limit.value;
+    const view=views[side.value];
+    byId("epsSense").textContent=primal()?"Maximise":"Minimise";
+    byId("epsHint").textContent=view.hint;
+    primary.replaceChildren(...view.objectives.map(label=>new Option(label)));
+    byId("epsFirst").textContent=view.labels[0];
+    byId("epsSecond").textContent=view.labels[1];
+    if(preserve) primary.selectedIndex=index;
+    else weights.forEach((field,i)=>field.value=view.weights[i]);
+    chooseObjective();
+    if(preserve) limit.value=threshold;
+  }
+  function showPoint(point){
+    limit.value=point.epsilon;
+    const view=views[side.value];
+    answer.replaceChildren();
+    add(answer,"strong",view.objectives.map((name,i)=>name+" = "+point.values[i]).join(" · "));
+    add(answer,"p",point.vector.map((value,i)=>(view.variables ? view.variables[i]+" " : "")+(primal()?"y":"x")+"₁₂₃₄₅"[i]+" = "+value).join(" · "));
+    const button=add(answer,"button","Load primary LP into simplex");
+    button.onclick=()=>openInSimplex(point.problem);
+    add(answer,"p","This replaces the simplex inputs with the first programme, before tie-breaking.");
+  }
+  function frontier(points){
+    const figure=add(comparison,"figure");
+    add(figure,"figcaption",points.length===1 ? "Pareto optimum" : "Pareto frontier · sampled points");
+    const labels=views[side.value].objectives;
+    function draw(parent,tag,attrs,text=""){
+      const node=document.createElementNS("http://www.w3.org/2000/svg",tag);
+      for(const [key,value] of Object.entries(attrs)) node.setAttribute(key,value);
+      node.textContent=text;
+      parent.append(node);
+      return node;
+    }
+    const svg=draw(figure,"svg",{viewBox:"0 0 360 235",role:"group","aria-label":"Pareto frontier"});
+    // Only plot coordinates use floating point. The table and solutions retain exact fractions.
+    function axis(index,start,end){
+      const values=points.map(point=>{
+        const [a,b=1]=point.values[index].split("/");
+        return Number(a)/Number(b);
+      });
+      const low=Math.min(...values), high=Math.max(...values);
+      if(!Number.isFinite(low)||!Number.isFinite(high)) return null;
+      const span=high-low || Math.max(Math.abs(low)*0.1,1);
+      const middle=low+(high-low)/2;
+      const scale=value=>(start+end)/2+(value-middle)/span*(end-start);
+      for(let i=-2;i<=2;i++){
+        const value=middle+i*span/4, pos=scale(value);
+        const label=String(Number(value.toPrecision(5)));
+        draw(svg,"line",index ? {x1:59,x2:340,y1:pos,y2:pos} : {x1:pos,x2:pos,y1:26,y2:184});
+        draw(svg,"text",index ? {x:52,y:pos+4,"text-anchor":"end"} :
+          {x:pos,y:201,"text-anchor":"middle"},label);
+      }
+      return values.map(scale);
+    }
+    const x=axis(0,71,324), y=axis(1,174,36);
+    if(!x||!y){figure.remove();return ()=>{};}
+    draw(svg,"text",{x:59,y:15,"font-weight":600},labels[1]);
+    draw(svg,"text",{x:198,y:226,"text-anchor":"middle","font-weight":600},labels[0]);
+    draw(svg,"path",{d:"M59 26V184H340",stroke:"#809e99",fill:"none"});
+    if(points.length>1) draw(svg,"polyline",{points:x.map((v,i)=>v+","+y[i]).join(" "),
+      fill:"none",stroke:"#11675e","stroke-width":2.5});
+    const markers=points.map((point,i)=>{
+      const title="ε = "+point.epsilon+" · "+labels.map((name,j)=>name+" = "+point.values[j]).join(" · ");
+      const marker=draw(svg,"g",{transform:"translate("+x[i]+" "+y[i]+")",
+        role:"button",tabindex:0,"aria-label":title});
+      draw(marker,"title",{},title);
+      draw(marker,"circle",{r:15,fill:"transparent"});
+      draw(marker,"circle",{r:5,class:"dot"});
+      marker.onclick=()=>comparison.querySelectorAll("tbody button")[i].click();
+      marker.onkeydown=event=>{
+        if(event.key==="Enter"||event.key===" "){event.preventDefault();marker.onclick();}
+      };
+      return marker;
+    });
+    return selected=>markers.forEach((marker,i)=>{
+      const active=points[i]===selected;
+      marker.setAttribute("aria-pressed",active);
+      const row=comparison.querySelectorAll("tbody tr")[i];
+      row.classList.toggle("selected",active);
+      row.querySelector("button").setAttribute("aria-pressed",active);
+    });
+  }
+  function receive({error,result,status:progress}){
+    if(progress){status.textContent=progress;return;}
+    fields.disabled=false;
+    status.textContent="";
+    if(error){status.textContent=error.replace(/^ValueError: /,"");return;}
+    if(result.status!=="optimal"){
+      status.textContent=result.status==="infeasible"
+        ? "No feasible solution. Check the constraints and threshold."
+        : "Solver status — "+result.status;
+      return;
+    }
+    if(!result.points){showPoint(result);return;}
+    const points=result.points;
+    status.textContent=points.length===1
+      ? "Both objectives attain their optimum together. There is no trade-off for these weights."
+      : "Select a point or threshold to inspect a solution. Lines between samples may miss corners of the frontier.";
+    const highlight=frontier(points);
+    const table=add(comparison,"table"), head=table.createTHead().insertRow();
+    for(const name of ["ε",...views[side.value].objectives]) add(head,"th",name);
+    const body=table.createTBody();
+    for(const point of points){
+      const row=body.insertRow();
+      const pick=add(row.insertCell(),"button",point.epsilon);
+      pick.onclick=()=>{highlight(point);showPoint(point);};
+      for(const value of point.values) add(row.insertCell(),"td",value);
+    }
+    const match=points.findIndex(point=>point.epsilon===limit.value.trim());
+    if(match>=0 || points.length===1) body.rows[Math.max(match,0)].querySelector("button").click();
+  }
+  form.oninput=clear;
+  side.onchange=()=>chooseSide();
+  primary.onchange=chooseObjective;
+  form.onsubmit=event=>{
+    event.preventDefault();
+    if(fields.disabled) return;
+    clear();
+    fields.disabled=true;
+    status.textContent="Solving…";
+    worker.postMessage({operation:"epsilon",problem:{
+      model:readModel(),side:side.value,primary:primary.selectedIndex,weights:weights.map(w=>w.value.trim()),
+      epsilon:limit.value.trim(),sweep:event.submitter===byId("epsCompare")
+    }});
+  };
+  worker.addEventListener("message",({data})=>{if(data.operation==="epsilon") receive(data);});
+  worker.addEventListener("error",event=>{if(fields.disabled) receive({error:event.message});});
+  resetModel(true);
+})();
 </script>
 <script src="navigation.js"></script>
 </html>
