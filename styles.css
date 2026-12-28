@@ -219,3 +219,10 @@ header nav a:is(#symbolicLink,#decisionLink,#downloadsLink)[aria-current]{text-d
 #lpResult summary{cursor:pointer;color:#11675e}
 #decisionMath{container-type:inline-size;min-width:0}
 #decisionMath .katex-display{font-size:min(18px,4.7cqi)}
+
+.zoomLink{color:inherit;text-decoration:underline;text-decoration-color:#acc0d7;text-underline-offset:5px;text-decoration-thickness:1px}
+.zoomLink:is(:hover,:focus-visible),.breadcrumb a{color:var(--ink,#11675e);text-decoration-color:currentColor}
+.breadcrumb{margin-bottom:8px;font-size:14px}
+.breadcrumb a{text-underline-offset:3px}
+.zoomed > .card:not(.focusedCard),.zoomed > p,.zoomed .toggleCards,.focusedCard > summary{display:none}
+.zoomed h1:focus{outline:none}

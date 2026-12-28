@@ -7,7 +7,9 @@ const routes = {
 };
 const standalone = document.querySelectorAll("main").length > 1;
 const restored = new Set();
+const zoomViews = new Map();
 for(const page of document.querySelectorAll("main:not(#home)")){
+  zoomViews.set(page.id, initialiseZoom(page));
   if(initialiseCards(page)) restored.add(page.id);
 }
 
@@ -28,6 +30,10 @@ function showPage(restorePanels=false){
     location.replace(routes[route] + location.hash);
     return;
   }
+  for(const [pageId, zoom] of zoomViews){
+    if(pageId !== current) zoom("");
+  }
+  if(zoomViews.get(current)?.(location.hash)) return;
   if(restorePanels === true && restored.has(current)) return;
   if(!route) return;
   if((route === "symbolic" || route === "decision") && id){
