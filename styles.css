@@ -172,9 +172,8 @@ header nav a:is(#symbolicLink,#decisionLink,#downloadsLink)[aria-current]{text-d
 #home .runtime{margin:20px 0 0;font-size:clamp(16px,1.8vw,18px);max-width:76ch;text-wrap:pretty}
 .domain h2,#decision h2{font:normal clamp(23px,2.7vw,29px) Georgia;text-transform:none;letter-spacing:-.02em;color:var(--ink);margin-top:8px}
 .formula{background:var(--wash);border-radius:9px;display:grid;place-items:center;min-height:116px;font-size:clamp(17px,2.2vw,22px);margin:20px 0;color:var(--ink)}
-#decision .stepArrow,#decision .toggleCards:hover,#decision .toggleCards:focus-visible{background:var(--wash);color:var(--ink)}
-#decision .stepArrow::before,#decision .sample>summary::before,#decision .toggleCards::after{border-color:var(--ink)}
-#decision .toggleCards{border-color:#a6bad4}
+#decision .stepArrow{background:var(--wash);color:var(--ink)}
+#decision .stepArrow::before,#decision .sample>summary::before{border-color:var(--ink)}
 #decision .content p:first-child{margin-top:0}
 #decision p{font-size:15px;text-align:left;max-width:68ch;margin-top:12px}
 #decisionLink[aria-current]{color:#234f89;border-color:currentColor}

@@ -11,11 +11,10 @@
 <a href="download.html" id="downloadsLink">Download</a></nav></header>
 <main id="symbolic">
 <div class="systemTitle">
-<button class="toggleCards" id="toggleCards" aria-label="Collapse local analysis" aria-controls="symbolicIntro guide definition reduction examples" aria-expanded="true"></button>
 <h1>Local Analysis of Pseudolinear Systems</h1>
 </div>
 <p id="symbolicIntro">PySOLDE specialises in the symbolic local analysis of linear functional systems.</p>
-<details class="card" id="guide" open>
+<details class="card" id="guide">
 <summary><span class="stepArrow" aria-hidden="true"></span><span class="card-title">Introduction to Pseudolinear Systems</span></summary>
 <div class="content">
 <p>Pseudolinear systems provide a framework for writing differential, difference and <span data-tex="q">q</span>-difference systems in the common form</p>
@@ -57,7 +56,7 @@
 <p>Solving for <span data-tex="\delta(Z)">δ(Z)</span> yields the transformed system <span data-tex="\delta(Z)=B(x)\phi(Z)">δ(Z) = B(x)φ(Z)</span> with system matrix</p>
 <div class="theory" data-tex="B=T^{-1}\bigl(A\phi(T)-\delta(T)\bigr).">B = T⁻¹(Aφ(T) − δ(T)).</div>
 <p>At the chosen place, Moser reduction seeks a basis that lowers the pole order or, for the same pole order, lowers the rank of the leading coefficient.</p>
-<details class="sample" id="originExample" open>
+<details class="sample" id="originExample">
 <summary><h2>Example at the origin</h2></summary>
 <p>For the differential system <span data-tex="Y'=AY">Y′ = AY</span>, the formula becomes <span data-tex="B=T^{-1}(AT-T')">B = T⁻¹(AT − T′)</span>. The following change of basis reduces a double pole at <span data-tex="x=0">x = 0</span> to a simple pole in one step.</p>
 <div class="sampleMatrices">

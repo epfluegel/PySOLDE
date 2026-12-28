@@ -7,8 +7,8 @@ const routes = {
 };
 const standalone = document.querySelectorAll("main").length > 1;
 const restored = new Set();
-for(const toggle of document.querySelectorAll(".toggleCards")){
-  if(initialiseCards(toggle)) restored.add(toggle.closest("main").id);
+for(const page of document.querySelectorAll("main:not(#home)")){
+  if(initialiseCards(page)) restored.add(page.id);
 }
 
 function showPage(restorePanels=false){
@@ -30,9 +30,6 @@ function showPage(restorePanels=false){
   }
   if(restorePanels === true && restored.has(current)) return;
   if(!route) return;
-  if((current === "symbolic" || current === "decision") && (id || route !== current)){
-    showCardGroup(byId(current).querySelector(".toggleCards"), true);
-  }
   if((route === "symbolic" || route === "decision") && id){
     const step = byId(route === "decision" && id === "decisionGuide" ? "simplex" : id);
     if(step?.matches("details.card") && step.parentElement === byId(route)){

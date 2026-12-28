@@ -11,18 +11,17 @@
 <a href="download.html" id="downloadsLink">Download</a></nav></header>
 <main id="decision">
 <div class="systemTitle">
-<button class="toggleCards" aria-label="Collapse multi-criteria decision making" aria-controls="decisionIntro simplex mc2" aria-expanded="true"></button>
 <h1>Multi-Criteria Decision Making</h1>
 </div>
 <p id="decisionIntro">PySOLDE focuses on numerical optimisation for decision making. Symbolic functionality for optimisation is still experimental. Here, the aim is to express optimal allocation as a function of generic input parameters.</p>
-<details class="card" id="simplex" open>
+<details class="card" id="simplex">
 <summary><span class="stepArrow" aria-hidden="true"></span><span class="card-title">Linear Programming</span></summary>
 <div class="content">
 <h2>Formulating the problem</h2>
 <p>How should a water authority divide a limited supply between households, farms and industry? Let <span data-tex="y_j">yⱼ</span> be the volume allocated to user group <span data-tex="j">j</span> and <span data-tex="c_j">cⱼ</span> the estimated benefit per cubic metre. The maximum total benefit is denoted by <span data-tex="V^*">V*</span>.</p>
 <div class="theory" data-tex="V^*=\max\{c^Ty : Ay\le b,\;y\ge 0\}.">V* = max {cᵀy : Ay ≤ b, y ≥ 0}.</div>
 <p>Each row of <span data-tex="A">A</span> describes how the allocations use a resource. The corresponding entry of <span data-tex="b">b</span> sets its limit. For example, total withdrawals cannot exceed the available water, and treatment costs cannot exceed the operating budget.</p>
-<details class="sample" id="waterExample" open>
+<details class="sample" id="waterExample">
 <summary><h2>Water allocation during a drought</h2></summary>
 <p>Suppose the authority has 100m³ of water and £160 for treatment. Each cubic metre supplied to households costs £2 to treat and provides an estimated benefit of £5. For farms, the corresponding figures are £1 and £3.</p>
 <p>Let <span data-tex="y_1">y₁</span> and <span data-tex="y_2">y₂</span> denote the volumes supplied to households and farms, respectively. The rows of <span data-tex="A">A</span> represent water use and treatment costs, in that order. The vector <span data-tex="b">b</span> gives the corresponding limits and <span data-tex="c">c</span> gives the benefit per cubic metre for each group.</p>
@@ -74,7 +73,7 @@
 <button id="lpCopy">Copy to clipboard</button>
 <span id="lpNote" role="status"></span>
 </div>
-<details><summary>Calculation source</summary>
+<details id="lpSourcePanel"><summary>Calculation source</summary>
 <textarea id="lpSource" rows="8" readonly aria-label="Simplex calculation source"></textarea>
 </details>
 </div>
@@ -86,7 +85,7 @@
 <p>The columns of <span data-tex="C">C</span> describe the two benefits per unit of activity. The columns of <span data-tex="B">B</span> give water and budget limits for different scenarios, such as a normal year and a drought. With positive weights <span data-tex="v">v</span> for the criteria and <span data-tex="u">u</span> for the scenarios, the weighted programme is</p>
 <div class="theory" data-tex="V^*=\max\{v^TC^Ty : Ay\le Bu,\;y\ge 0\}.">V* = max {vᵀCᵀy : Ay ≤ Bu, y ≥ 0}.</div>
 <p>How does the optimal allocation change when the authority gives greater weight to cybersecurity or has less water available?</p>
-<details class="sample" id="securityExample" open>
+<details class="sample" id="securityExample">
 <summary><h2>Water allocation and cybersecurity</h2></summary>
 <p>Keep the treatment costs and water benefits from the first example. A normal year allows 120m³ of water and a drought year 100m³. Equal scenario weights <span data-tex="u=(\tfrac12,\tfrac12)^T">u = (½, ½)ᵀ</span> give a planning limit of 110m³. The budget is £160 in either year.</p>
 <p>Let <span data-tex="y_3">y₃</span> be the amount in pounds spent on additional security monitoring at pumping stations, up to £30. For this example, assume each pound spent avoids £1 in expected losses. With criterion weights <span data-tex="v=(1,3)^T">v = (1, 3)ᵀ</span>, the authority gives each pound of avoided losses three times the weight of a pound of water benefits.</p>

@@ -1,15 +1,4 @@
-function showCardGroup(button, visible){
-  for(const id of button.getAttribute("aria-controls").split(" ")){
-    document.getElementById(id).hidden = !visible;
-  }
-  button.setAttribute("aria-expanded", String(visible));
-  const heading = button.closest(".systemTitle").querySelector("h1").textContent;
-  button.title = (visible ? "Collapse " : "Expand ") + heading;
-  button.setAttribute("aria-label", button.title);
-}
-
-function initialiseCards(toggleCards){
-  const page = toggleCards.closest("main");
+function initialiseCards(page){
   const panels = Array.from(page.querySelectorAll("details[id]"));
   const key = "pysolde.panels.v1." + page.id;
   let restored = false;
@@ -29,13 +18,9 @@ function initialiseCards(toggleCards){
     }catch{ /* Navigation still works without persistent storage. */ }
   });
   for(const panel of panels) observer.observe(panel, {attributeFilter:["open"]});
-  if(page.id === "symbolic" || page.id === "decision"){
-    // Hide the group without changing any individual panel's open state.
-    showCardGroup(toggleCards, true);
-    toggleCards.onclick = () => showCardGroup(toggleCards, toggleCards.getAttribute("aria-expanded") !== "true");
-    return restored;
-  }
-  const cards = Array.from(toggleCards.closest("main").querySelectorAll(":scope > details.card"));
+  const toggleCards = page.querySelector(".toggleCards");
+  if(!toggleCards) return restored;
+  const cards = Array.from(page.querySelectorAll(":scope > details.card"));
   function syncCards(){
     const expanded = cards.every(card => card.open);
     toggleCards.setAttribute("aria-expanded", String(expanded));
