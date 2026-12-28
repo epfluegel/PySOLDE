@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PySOLDE · Pseudolinear Systems</title>
+<link rel="stylesheet" href="katex.css">
+<link rel="stylesheet" href="styles.css">
+<header><strong><a href="index.html" id="homeLink">PySOLDE</a></strong>
+<nav aria-label="Main"><a href="pseudolinear.html" id="symbolicLink" aria-current="page">Pseudolinear Systems</a>
+<a href="decision.html" id="decisionLink">Multi-Criteria Decision Making</a>
+<a href="download.html" id="downloadsLink">Download</a></nav></header>
+<main id="symbolic">
+<div class="systemTitle">
+<button class="toggleCards" id="toggleCards" aria-label="Collapse local analysis" aria-controls="symbolicIntro guide definition reduction examples" aria-expanded="true"></button>
+<h1>Local Analysis of Pseudolinear Systems</h1>
+</div>
+<p id="symbolicIntro">PySOLDE specialises in the symbolic local analysis of linear functional systems.</p>
+<details class="card" id="guide" open>
+<summary><span class="stepArrow" aria-hidden="true"></span><span class="card-title">Introduction to Pseudolinear Systems</span></summary>
+<div class="content">
+<p>Pseudolinear systems provide a framework for writing differential, difference and <span data-tex="q">q</span>-difference systems in the common form</p>
+<div class="theory" data-tex="\delta(Y)=A(x)\,\phi(Y),">δ(Y) = A(x) φ(Y),</div>
+<p>where <span data-tex="Y">Y</span> is a column of unknown functions and <span data-tex="A(x)">A(x)</span> is a square matrix of rational functions. The operators act on each component of <span data-tex="Y">Y</span>. Here <span data-tex="\phi">φ</span> is an automorphism of the coefficient field and <span data-tex="\delta">δ</span> is a pseudo-derivative. For any two functions <span data-tex="a">a</span> and <span data-tex="b">b</span> in this field, it satisfies the generalised Leibniz rule</p>
+<div class="theory" data-tex="\delta(ab)=\phi(a)\,\delta(b)+\delta(a)\,b.">δ(ab) = φ(a) δ(b) + δ(a) b.</div>
+<p>For a differential system, <span data-tex="\phi">φ</span> is the identity and <span data-tex="\delta">δ</span> is the standard differential operator <span data-tex="\mathrm{d}/\mathrm{d}x">d/dx</span>, giving <span data-tex="Y'=A(x)Y">Y′ = A(x)Y</span>. For a difference system, <span data-tex="\phi">φ</span> shifts the argument to <span data-tex="x-h">x − h</span>. For a <span data-tex="q">q</span>-difference system, it scales the argument to <span data-tex="qx">qx</span>. In both cases, <span data-tex="\delta(Y)=Y-\phi(Y)">δ(Y) = Y − φ(Y)</span>. See Table 1 for an overview of the different pseudo-derivations.</p>
+<h2>Local analysis</h2>
+<p>Local analysis studies the system near one place at a time. At a finite place defined by an irreducible polynomial <span data-tex="p(x)\in\mathbb{Q}[x]">p(x) ∈ ℚ[x]</span>, powers of <span data-tex="p">p</span> in the numerator and denominator of each coefficient determine its order of vanishing or its pole order. For example, <span data-tex="p(x)=x">p(x) = x</span> selects the origin.</p>
+<p>At infinity, the local coordinate <span data-tex="t=1/x">t = 1/x</span> turns the problem into one near <span data-tex="t=0">t = 0</span>. This explains the reciprocal difference case. The shift <span data-tex="x\mapsto x-h">x ↦ x − h</span> becomes <span data-tex="t\mapsto t/(1-ht)">t ↦ t/(1 − ht)</span>, which fixes zero.</p>
+<p>Table 1 lists the places at which PySOLDE supports local analysis for each type of system.</p>
+<div class="operatorTable" role="region" aria-label="System operators and supported places" tabindex="0">
+<table>
+<caption><b>Table 1.</b> Automorphisms, pseudo-derivations and supported places for each type of pseudolinear system.</caption>
+<thead><tr><th scope="col">System</th>
+<th scope="col">Automorphism <span data-tex="\phi(f)">φ(f)</span></th>
+<th scope="col">Pseudo-derivative <span data-tex="\delta(f)">δ(f)</span></th>
+<th scope="col">Supported places</th></tr></thead>
+<tbody>
+<tr><th scope="row">Differential</th>
+<td data-tex="f(x)">f(x)</td><td data-tex="f'(x)">f′(x)</td>
+<td>Zero, an irreducible polynomial over the rationals, or infinity</td></tr>
+<tr><th scope="row">Difference</th>
+<td data-tex="f(x-h)">f(x − h)</td><td data-tex="f(x)-f(x-h)">f(x) − f(x − h)</td>
+<td>Infinity</td></tr>
+<tr><th scope="row">Reciprocal difference</th>
+<td data-tex="f\!\left(\frac{t}{1-ht}\right)">f(t/(1 − ht))</td>
+<td data-tex="f(t)-f\!\left(\frac{t}{1-ht}\right)">f(t) − f(t/(1 − ht))</td>
+<td>Zero in the reciprocal coordinate</td></tr>
+<tr><th scope="row"><span data-tex="q">q</span>-difference</th>
+<td data-tex="f(qx)">f(qx)</td><td data-tex="f(x)-f(qx)">f(x) − f(qx)</td>
+<td>Zero or infinity</td></tr>
+</tbody></table>
+</div>
+<h2>Change of basis and Moser reduction</h2>
+<p>The pole order of the system matrix can depend on the choice of basis. Consider a rational change of variables <span data-tex="Y=T(x)Z">Y = T(x)Z</span>, where <span data-tex="T">T</span> is invertible over the field of rational functions.</p>
+<p>Since scalar functions commute, we can interchange the two factors in the generalised Leibniz rule before applying it to each product of entries in <span data-tex="TZ">TZ</span>. Substitution into the original system gives</p>
+<div class="theory" data-tex="\delta(T)\phi(Z)+T\delta(Z)=A\phi(T)\phi(Z).">δ(T)φ(Z) + Tδ(Z) = Aφ(T)φ(Z).</div>
+<p>Solving for <span data-tex="\delta(Z)">δ(Z)</span> yields the transformed system <span data-tex="\delta(Z)=B(x)\phi(Z)">δ(Z) = B(x)φ(Z)</span> with system matrix</p>
+<div class="theory" data-tex="B=T^{-1}\bigl(A\phi(T)-\delta(T)\bigr).">B = T⁻¹(Aφ(T) − δ(T)).</div>
+<p>At the chosen place, Moser reduction seeks a basis that lowers the pole order or, for the same pole order, lowers the rank of the leading coefficient.</p>
+<details class="sample" id="originExample" open>
+<summary><h2>Example at the origin</h2></summary>
+<p>For the differential system <span data-tex="Y'=AY">Y′ = AY</span>, the formula becomes <span data-tex="B=T^{-1}(AT-T')">B = T⁻¹(AT − T′)</span>. The following change of basis reduces a double pole at <span data-tex="x=0">x = 0</span> to a simple pole in one step.</p>
+<div class="sampleMatrices">
+<span data-tex="A=\begin{pmatrix}0&\frac{1}{x^2}\\0&0\end{pmatrix},">A = [[0, 1/x²], [0, 0]],</span>
+<span data-tex="T=\begin{pmatrix}0&1\\x&0\end{pmatrix},">T = [[0, 1], [x, 0]],</span>
+<span data-tex="B=\frac{1}{x}\begin{pmatrix}-1&0\\1&0\end{pmatrix}.">B = [[−1/x, 0], [1/x, 0]].</span>
+</div>
+<p><a id="tryExample" href="#moser">Try it yourself</a> to replace the current system with this example, then select <b>Run reduction</b>. <a href="#examples">Browse the additional worked examples here</a>.</p>
+</details>
+
+<div class="package">
+<h2>Current PySOLDE functionality</h2>
+<p>PySOLDE’s local analysis tools currently focus on Moser reduction for the systems and places listed in Table 1. We plan to release further tools for local analysis soon, including a full formal reduction algorithm.</p>
+</div>
+</div></details>
+<details class="card" id="definition">
+<summary><span class="stepArrow" aria-hidden="true"></span><span class="card-title">Enter a System</span></summary>
+<div class="content">
+<div class="settings">
+<label>System <select id="family">
+<option value="differential">Differential</option>
+<option value="difference">Difference</option>
+<option value="reciprocal">Reciprocal difference</option>
+<option value="q">q-difference</option>
+</select></label>
+<label hidden id="scalar"><span>h</span><input id="parameter" value="1"></label>
+
+</div>
+<p id="equation"></p><p id="hint"></p>
+<div class="heading"><h2>Input matrix</h2>
+<label>Dimension <select id="size">
+<option value="2">2 × 2</option><option value="3">3 × 3</option><option value="4">4 × 4</option>
+</select></label></div>
+<p id="loaded"></p><div class="eq">A = <span id="input_matrix" class="matrix">
+</span></div>
+<p id="syntax"></p>
+<div class="actions"><select id="library" aria-label="Load example"><option value="">Load example…</option><option value="simple">Simple example · Regular singular → first kind</option></select><button id="clear">Clear Matrix</button></div>
+<p id="saved" role="status">Changes save automatically in this browser.</p>
+<div id="transfer">
+<div class="actions">
+<select id="systemFormat" aria-label="Save system format"><option value="tex">LaTeX</option><option value="json">JSON</option></select>
+<button id="saveSystem">Save system</button><button id="choose">Load system</button>
+<input id="upload" type="file" accept=".tex,.json,application/json,application/x-tex" hidden>
+</div>
+<p id="transferStatus" role="status"></p>
+</div>
+</div></details>
+<details class="card" id="reduction">
+<summary><span class="stepArrow" aria-hidden="true"></span><span class="card-title">Moser Reduction</span></summary>
+<div class="content">
+<div class="settings">
+<span>Apply Moser reduction to</span>
+<div id="currentSystem"></div>
+<label>at <select id="place" aria-label="Place"></select></label>
+<label hidden id="finite"><span data-tex="p(x)=">p(x) =</span><input id="poly" value="x-1"></label>
+</div>
+<button id="run">Run reduction</button>
+<p role="status" id="status"></p>
+<section id="results" hidden>
+<article><h2>Reduced matrix</h2><div class="eq"><span id="reduced_matrix">…</span></div></article>
+<article><h2>Transformation</h2><div class="eq"><span id="transformation">…</span></div></article>
+</section>
+<div id="record" hidden>
+<div class="exportHeader">
+<button id="calcToggle" aria-expanded="false" aria-controls="calcPanel">Calculation source</button>
+<label>Format <select id="calcFormat">
+<option value="json">JSON</option><option value="tex">LaTeX</option><option value="mml">MathML</option>
+</select></label>
+<button id="calcDownload">Download</button>
+<button id="calcCopy">Copy to clipboard</button>
+</div>
+<p id="calcNote" role="status"></p>
+<div id="calcPanel" hidden>
+<textarea id="calcText" rows="7" readonly spellcheck="false" aria-label="Calculation source"></textarea>
+</div></div>
+</div></details>
+<details class="card" id="examples">
+<summary><span class="stepArrow" aria-hidden="true"></span><span class="card-title">Worked Examples</span></summary>
+<div class="content">
+<p>Loading an example replaces your current system and sets the place. You can edit the matrix before running the reduction.</p>
+<div id="catalogue"></div>
+</div></details>
+</main>
+
+<script src="katex.js"></script>
+<script src="common.js"></script>
+<script src="cards.js"></script>
+<script src="calculator.js"></script>
+<script src="editor.js"></script>
+<script>const button = document.querySelector("#run");
+const clear = document.querySelector("#clear");
+const results = document.querySelector("#results");
+const message = document.querySelector("#status");
+const size = document.querySelector("#size");
+const grid = document.querySelector("#input_matrix");
+// Keep hidden cells when shrinking so switching back restores the user's work.
+const cells = Array.from({length:4}, (_,i) => Array.from({length:4}, (_,j) => {
+  const field = document.createElement("input");
+  field.setAttribute("aria-label", "Row " + (i+1) + " column " + (j+1));
+  field.value = "0";
+  return field;
+}));
+let rows;
+const outputs = ["reduced_matrix","transformation"];
+const family = byId("family"), place = byId("place"), parameter = byId("parameter");
+const equations = {
+  differential: String.raw`Y'(x) = A(x)\,Y(x)`,
+  difference: "Y(x)-Y(x-h)=A(x)Y(x-h)",
+  reciprocal: "Y(x)-Y(t)=A(x)Y(t)",
+  q: "Y(x)-Y(qx)=A(x)Y(qx)"
+};
+const settings = {
+  differential: ["Y′(x) = A(x) Y(x)", ["zero","infinity","polynomial"],
+    "Enter the coefficient matrix A. Use Y = T(x)Z for the change of basis."],
+  difference: ["Y(x) − Y(x−h) = A(x) Y(x−h)", ["infinity"],
+    "Enter A in backward-shift form. Use a nonzero rational step h."],
+  reciprocal: ["Y(x) − Y(t) = A(x) Y(t),   t = x/(1−hx)", ["zero"],
+    "Enter A in the reciprocal coordinate. Zero represents the original infinity. Use nonzero rational h."],
+  q: ["Y(x) − Y(qx) = A(x) Y(qx)", ["zero","infinity"],
+    "Use a rational q other than 0 or 1. Enter A as shown, without the identity term."]
+};
+const labels = {zero:"x = 0", infinity:"∞", polynomial:"Polynomial"};
+const scalars = {h:"1", q:"2"};
+function updatePlace(){
+  byId("finite").hidden = place.value !== "polynomial";
+  byId("library").title = "Load a simple example or a catalogue entry with its own system and place";
+  clearResult();
+}
+function updateFamily(){
+  const [equation, places, hint] = settings[family.value];
+  const formula = byId("equation");
+  math(formula, equations[family.value], equation, true);
+  if(family.value === "reciprocal" && formula.querySelector(".katex")){
+    const coordinate = document.createElement("span");
+    math(coordinate, "t=\\frac{x}{1-hx}", "t = x/(1−hx)", true);
+    formula.append(coordinate);
+  }
+  byId("hint").textContent = hint;
+  place.replaceChildren(...places.map(key => new Option(labels[key], key)));
+  place.disabled = places.length === 1;
+  const symbol = family.value === "q" ? "q" : "h";
+  byId("scalar").hidden = family.value === "differential";
+  byId("scalar").querySelector("span").textContent = symbol;
+  parameter.value = scalars[symbol];
+  byId("syntax").textContent = "Type 2x, ax, a(x+1) or 1/(2x). Explicit * also works. " +
+    (family.value === "differential" ? "Other lowercase letters are generic constants." :
+      "Other lowercase letters are generic constants except " + symbol + ". Use its numeric value in A.");
+  updatePlace();
+}
+parameter.oninput = () => {
+  scalars[family.value === "q" ? "q" : "h"] = parameter.value;
+  clearResult();
+};
+byId("poly").oninput = clearResult;
+byId("poly").addEventListener("keydown", event => {
+  if(event.key !== "Enter" || event.isComposing || event.repeat) return;
+  event.preventDefault();
+  byId("run").click();
+});
+family.onchange = updateFamily;
+place.onchange = updatePlace;
+function loadSimple(){
+  const term = place.value === "infinity" ? "x" :
+    place.value === "polynomial" ? "1/(x-1)^2" :
+    family.value === "differential" ? "1/x^2" : "1/x";
+  if(place.value === "polynomial") byId("poly").value = "x-1";
+  if(family.value !== "differential"){
+    parameter.value = family.value === "q" ? "2" : "1";
+    parameter.oninput();
+  }
+  cells.flat().forEach(field => field.value = "0");
+  cells[0][1].value = term;
+  systemEntered = true;
+  resize();
+};
+function busy(value){
+  byId("choose").disabled = byId("saveSystem").disabled = value;
+  family.disabled = parameter.disabled = byId("poly").disabled = byId("library").disabled = value;
+  document.querySelectorAll("#examples button").forEach(b => b.disabled = value);
+  place.disabled = value || place.options.length === 1;
+  button.disabled = value;
+  clear.disabled = value;
+  size.disabled = value;
+  rows.flat().forEach(field => field.readOnly = value);
+}
+let systemEntered = false;
+function previewSystem(){
+  const target = byId("currentSystem");
+  target.replaceChildren();
+  if(!systemEntered || !byId("reduction").open) return;
+  const kind = family.value;
+  const values = rows.map(row => row.map(field => field.value.trim()));
+  try{
+    const matrix = values.map(row => row.map(value =>
+      expressionTex(value).replace("\\displaystyle ","")).join("&")).join("\\\\");
+    let tex = equations[kind].replace("A(x)", () => "\\begin{pmatrix}"+matrix+"\\end{pmatrix}");
+    if(kind === "reciprocal") tex += ",\\quad t=\\frac{x}{1-hx}";
+    if(kind !== "differential"){
+      tex += ",\\quad "+(kind === "q" ? "q" : "h")+"="+expressionTex(parameter.value);
+    }
+    math(target, tex, settings[kind][0]+"   A = "+JSON.stringify(values));
+  }catch{
+    // Incomplete expressions remain editable without displaying a stale system.
+    target.replaceChildren();
+  }
+}
+byId("reduction").addEventListener("toggle",previewSystem);
+function clearResult(){
+  previewSystem();
+  if(storageReady) saveDraft();
+  byId("loaded").replaceChildren();
+  results.hidden = true;
+  for(const key of outputs){
+    const box = document.getElementById(key);
+    box.className = "";
+    box.textContent = "…";
+  }
+  byId("record").hidden = true;
+  calculation = null;
+  byId("calcText").value = "";
+  message.className = "";
+  message.textContent = "";
+}
+function resize(){
+  const n = Number(size.value);
+  rows = cells.slice(0,n).map(row => row.slice(0,n));
+  document.documentElement.style.setProperty("--size", n);
+  grid.replaceChildren(...rows.flat().map(wrapCell));
+  clearResult();
+}
+size.addEventListener("change", resize);
+// Export only the verified worker result, independently of the live editor.
+let calculation = null;
+const calcFormat = byId("calcFormat"), calcText = byId("calcText");
+
+function calculationSource(result, format){
+  const {latex, ...record} = result;
+  const equation = settings[result.family][0];
+  if(format === "json"){
+    return JSON.stringify({...record, input_equation:equation, change_of_basis:"Y(x) = T(x) Z(x)"},null,2);
+  }
+  const lines = [equations[result.family]];
+  if(result.family === "reciprocal") lines.push("t=\\frac{x}{1-hx}");
+  if(latex.parameter) lines.push(latex.parameter);
+  lines.push("A(x)="+latex.input_matrix, "\\text{Place: }"+latex.place,
+    "Y(x)=T(x)Z(x)", "B(x)="+latex.reduced_matrix, "T(x)="+latex.transformation);
+  if(format === "tex"){
+    return lines.map(line=>"\\["+line+"\\]").join("\n") + "\n";
+  }
+
+  // Emit a single standalone presentation MathML document, without HTML wrappers.
+  const container = document.createElement("div");
+  const source = "\\begin{gathered}"+lines.join("\\\\[6pt]")+"\\end{gathered}";
+  katex.render(source,container,{displayMode:true,output:"mathml",trust:false,throwOnError:true});
+  return new XMLSerializer().serializeToString(container.querySelector("math"));
+}
+
+function updateExport(){
+  if(!calculation) return;
+  try{
+    calcText.value = calculationSource(calculation,calcFormat.value);
+    byId("calcNote").textContent = "";
+  }catch(error){
+    calcText.value = "";
+    byId("calcNote").textContent = "Export failed. "+error.message;
+  }
+  byId("calcDownload").disabled = byId("calcCopy").disabled = !calcText.value;
+}
+const calcPanel = byId("calcPanel");
+byId("calcToggle").onclick = () => {
+  calcPanel.hidden = !calcPanel.hidden;
+  byId("calcToggle").setAttribute("aria-expanded", String(!calcPanel.hidden));
+};
+calcFormat.onchange = updateExport;
+byId("calcCopy").onclick = async () => {
+  const text = calcText.value;
+  if(!calculation || !text) return;
+  const format = calcFormat.selectedOptions[0].text;
+  let copied = false;
+  try{
+    await navigator.clipboard.writeText(text);
+    copied = true;
+  }catch{
+    if(calcText.value !== text) return;
+    const collapsed = calcPanel.hidden;
+    if(collapsed) calcPanel.hidden = false;
+    // Embedded browsers may block the Clipboard API but allow a selection copy.
+    calcText.focus();
+    calcText.select();
+    try{ copied = document.execCommand("copy"); }catch{ /* Keep the source selected. */ }
+    if(collapsed && copied){
+      calcPanel.hidden = true;
+      byId("calcCopy").focus();
+    }else if(collapsed){
+      byId("calcToggle").setAttribute("aria-expanded","true");
+    }
+  }
+  if(calcText.value === text) byId("calcNote").textContent = copied
+    ? format + " copied to clipboard."
+    : "Automatic copying is unavailable. Press Ctrl+C or ⌘C to copy the selected source.";
+};
+byId("calcDownload").onclick = () => {
+  if(!calculation || !calcText.value) return;
+  const ext = calcFormat.value;
+  downloadText(calcText.value,mimeTypes[ext],"pysolde-moser-"+calculation.family+"."+ext);
+};
+
+let storageReady = false;
+resize();
+updateFamily();
+const catalogue = [{"id": "barkatou-1995-1", "title": "Reduction at a cubic place", "reference": "M. A. Barkatou \u00b7 ISSAC (1995), Example 1", "url": "https://doi.org/10.1145/220346.220385", "family": "differential", "matrix": [["1/x", "(x^5*p^4-1)/(x^3*p^2)", "0", "1/(x^3*p^2)"], ["0", "0", "1/(x^3*p^2)", "0"], ["1/(x^4*p^3)", "0", "4/x", "0"], ["0", "-2/x", "1/(x^3*p^2)", "2/x"]], "places": {"x^3-2": {"status": "fuchsian", "steps": 4, "rank": 0}}, "description": "Reduce at an irreducible cubic without choosing any of its roots.", "answer": "Four steps lower the pole order from three to one. The resulting matrix is the input to Example 2.", "p": "x^3-2"}, {"id": "barkatou-1995-2", "title": "Continuing at the origin", "reference": "M. A. Barkatou \u00b7 ISSAC (1995), Example 2", "url": "https://doi.org/10.1145/220346.220385", "family": "differential", "matrix": [["-(10*x^3+4)/(x*p)", "0", "0", "0"], ["1/(x^3*p)", "-(8*x^3+2)/(x*p)", "0", "x^2/p"], ["0", "1/(x^4*p)", "(x^3-8)/(x*p)", "0"], ["0", "0", "1/(x^3*p)", "0"]], "places": {"zero": {"status": "moser_irreducible", "steps": 5, "rank": 1}}, "description": "Start with the reduced matrix from Example 1 and change the place to zero.", "answer": "Five steps lower the pole order from four to two. The result is Moser-irreducible with Moser rank 3/2.", "p": "x^3-2"}, {"id": "barkatou-1995-3", "title": "Four singular places", "reference": "M. A. Barkatou \u00b7 ISSAC (1995), Example 3", "url": "https://doi.org/10.1145/220346.220385", "family": "differential", "matrix": [["-4*x^3/p", "1/p", "0"], ["0", "0", "p"], ["x/p^3", "-1/p^3", "(1-4*x^3)/p"]], "places": {"x-1": {"status": "fuchsian", "rank": 0, "steps": 3}, "x+1": {"status": "fuchsian", "rank": 0, "steps": 3}, "x^2+1": {"status": "fuchsian", "rank": 0, "steps": 3}, "infinity": {"status": "fuchsian", "rank": 0, "steps": 5}}, "description": "Choose a place below. Each calculation starts from the original matrix and treats one place independently.", "answer": "Each of the four places admits a Fuchsian form. The local transformations can differ from the global transformation in the paper.", "p": "x^4-1"}, {"id": "d01", "code": "D01", "title": "A backward shift at infinity", "reference": "Barkatou, Broughton & Pfl\u00fcgel (2010), \u00a75.3, p. 283", "url": "https://doi.org/10.1007/s11786-010-0056-z", "family": "difference", "parameter": "1", "matrix": [["0", "1+1/(x-1)^2"], ["0", "0"]], "places": {"infinity": {"steps": 1, "status": "first_kind", "measure": "3/2", "rank": 0, "transformation": [["0", "1"], ["1/x", "0"]]}}, "description": "The original forward recurrence has upper-right entry 1 + 1/x\u00b2. Shifting back by one and subtracting the identity gives the matrix below in Pysolde\u2019s convention.", "answer": "One shearing and a permutation give a system of the first kind. Compare D02 in reciprocal coordinates."}, {"id": "d02", "code": "D02", "title": "The same shift in reciprocal coordinates", "reference": "Barkatou, Broughton & Pfl\u00fcgel (2010), \u00a75.3, p. 283", "url": "https://doi.org/10.1007/s11786-010-0056-z", "family": "reciprocal", "parameter": "1", "matrix": [["0", "1+x^2/(1-x)^2"], ["0", "0"]], "places": {"zero": {"steps": 1, "status": "first_kind", "measure": "3/2", "rank": 0, "transformation": [["0", "1"], ["x", "0"]]}}, "description": "Write x for the reciprocal of the variable in D01. The shift now sends x to x/(1\u2212x). This version also appears in Broughton\u2019s thesis, \u00a74.3.3, pp. 58\u201359.", "answer": "One step gives a system of the first kind. Substituting 1/x for x in the transformation from D01 gives this transformation."}, {"id": "d03", "code": "D03", "title": "An irreducible difference system", "reference": "G. J. Broughton, thesis, Example 2.6.1, p. 23", "url": "https://researchinnovation.kingston.ac.uk/en/publications/symbolic-algorithms-for-the-local-analysis-of-systems-of-pseudo-l-2/", "family": "difference", "parameter": "1", "matrix": [["x-1", "2*x"], ["1", "-1"]], "places": {"infinity": {"steps": 0, "status": "moser_irreducible", "measure": "5/2", "rank": 2}}, "description": "The leading matrix has rank one. Does this suffice to reduce the system at infinity?", "answer": "The Moser criterion rules out a reduction. The measure stays at 5/2 and the transformation is the identity."}, {"id": "q01", "code": "Q01", "title": "A second-order pole at zero", "reference": "G. J. Broughton, thesis, Example 5.3.2, pp. 82\u201383", "url": "https://researchinnovation.kingston.ac.uk/en/publications/symbolic-algorithms-for-the-local-analysis-of-systems-of-pseudo-l-2/", "family": "q", "parameter": "2", "matrix": [["3/(4*x^2)", "1"], ["1/x", "1/x"]], "places": {"zero": {"steps": 0, "status": "moser_irreducible", "measure": "5/2", "rank": 2}, "infinity": {"status": "first_kind", "rank": 0, "steps": 0, "measure": "0", "answer": "At infinity the same matrix is already of the first kind. Compare Q02 at infinity."}}, "description": "Set q = 2 and divide the thesis equation by x\u00b2 to obtain the coefficient matrix used here.", "answer": "The system is already Moser-irreducible. Its measure is 5/2. Compare the equivalent system in Q02."}, {"id": "q02", "code": "Q02", "title": "A sheared version of Q01", "reference": "Derived from Broughton, Example 5.3.2", "url": "https://researchinnovation.kingston.ac.uk/en/publications/symbolic-algorithms-for-the-local-analysis-of-systems-of-pseudo-l-2/", "family": "q", "parameter": "2", "matrix": [["3/(4*x^2)", "4*x^2"], ["1/x^3", "3+4/x"]], "places": {"zero": {"steps": 1, "status": "moser_irreducible", "measure": "7/2", "rank": 2, "transformation": [["x", "0"], ["0", "1"]]}, "infinity": {"status": "first_kind", "rank": 0, "steps": 2, "measure": "5/2", "answer": "At infinity two steps lower the Poincar\u00e9 rank from 2 to 0. Compare Q01, which is already of the first kind there.", "transformation": [["0", "1"], ["x**(-2)", "0"]]}}, "description": "This teaching example applies the change of basis diag(1, x\u00b2) to Q01. It creates a third-order pole without changing the underlying system.", "answer": "One step lowers the measure from 7/2 to 5/2. The result is gauge-equivalent to Q01 and need not have identical entries.", "derived": true}, {"id": "q03", "code": "Q03", "title": "Moser reduction versus super-reduction", "reference": "Barkatou, Broughton & Pfl\u00fcgel (2008), ISSAC, \u00a76, Example 2", "url": "https://doi.org/10.1145/1390768.1390774", "family": "q", "parameter": "2", "matrix": [["8*x^4", "-x"], ["x^3", "-1"]], "places": {"infinity": {"steps": 0, "status": "moser_irreducible", "measure": "9/2", "rank": 4}}, "description": "The paper studies this system at infinity. With q = 2, the leading coefficient q\u00b3 becomes 8.", "answer": "Moser reduction stops immediately at measure 9/2. The paper goes further with super-reduction, a separate operation outside this calculator."}];
+function showMatrix(parent, label, matrix){
+  const box = add(parent,"div");
+  box.className = "eq";
+  const tex = matrix.map(row => row.map(v =>
+    expressionTex(v).replace("\\displaystyle ","")).join("&")).join("\\\\");
+  math(add(box,"span"), label+"=\\begin{pmatrix}"+tex+"\\end{pmatrix}",
+    JSON.stringify(matrix), true);
+}
+function loadPublished(item, point){
+  if(button.disabled) return;
+  family.value = item.family;
+  systemEntered = true;
+  if(item.parameter) scalars[item.family === "q" ? "q" : "h"] = item.parameter;
+  updateFamily();
+  size.value = String(item.matrix.length);
+  place.value = labels[point] ? point : "polynomial";
+  if(place.value === "polynomial") byId("poly").value = point;
+  updatePlace();
+  cells.forEach((row,i)=>row.forEach((field,j)=>{
+    const entry = item.matrix[i]?.[j] ?? "0";
+    field.value = item.p ? entry.replaceAll("p","("+item.p+")") : entry;
+  }));
+  resize();
+  add(byId("loaded"),"a",item.reference+" · "+item.title).href = "#examples/"+item.id;
+  byId("definition").open = byId("reduction").open = true;
+  location.hash = "moser";
+  byId("definition").scrollIntoView();
+}
+const library = byId("library");
+const groups = {};
+function classification({rank,steps,status}){
+  if(rank === 0){
+    const kind = status === "fuchsian" ? "Fuchsian" : "first kind";
+    return steps ? "Regular singular → " + kind : "Already of the first kind";
+  }
+  return "Irregular singular · " + (steps ? "Moser-reduced" : "Moser-irreducible");
+}
+for(const [key, title] of Object.entries({
+  differential:"Differential systems", difference:"Difference systems", q:"q-difference systems"
+})){
+  const section = add(byId("catalogue"),"details");
+  section.className = "familyGroup";
+  section.id = "group-" + key;
+  const summary = add(section,"summary",title);
+  const options = add(library,"optgroup");
+  options.label = title;
+  groups[key] = {section, summary, options};
+}
+for(const item of catalogue){
+  const key = item.family === "reciprocal" ? "difference" : item.family;
+  const {section,options} = groups[key];
+  const card = add(section,"article");
+  card.id = "card-"+item.id;
+  const n = item.matrix.length;
+  const familyName = {differential:"Differential", difference:"Difference",
+    reciprocal:"Reciprocal difference", q:"q-difference"}[item.family];
+  const scalar = item.parameter ? (item.family === "q" ? "q" : "h")+" = "+item.parameter : "";
+  add(card,"small",[item.code, item.derived ? "Derived" : "",familyName,n+" × "+n,scalar]
+    .filter(Boolean).join(" · "));
+  add(card,"h2",item.title);
+  const source = add(card,"a",item.reference+" ↗");
+  source.href = item.url;
+  source.target = "_blank";
+  source.rel = "noopener noreferrer";
+  add(card,"p",item.description);
+  if(item.p) math(add(card,"span"),"p="+expressionTex(item.p),"p = "+item.p,true);
+  showMatrix(card,"A",item.matrix);
+  const actions = add(card,"div");
+  actions.className = "heading";
+  const label = add(actions,"label","Place");
+  const select = add(label,"select");
+  for(const [point,outcome] of Object.entries(item.places)){
+    const name = labels[point] || point;
+    select.add(new Option(name,point));
+    const title = [item.code,item.title,name,classification(outcome)].filter(Boolean).join(" · ");
+    options.append(new Option(title,item.id+"|"+point));
+  }
+  select.disabled = select.length === 1;
+  add(actions,"button","Load into editor").onclick = ()=>loadPublished(item,select.value);
+  add(actions,"a","Permalink").href = "#examples/"+item.id;
+  const outcome = add(card,"p");
+  outcome.setAttribute("aria-live","polite");
+  const answer = add(card,"details");
+  answer.id = "answer-" + item.id;
+  add(answer,"summary",item.solution ? "Show solution" : "Show expected outcome");
+  const body = add(answer,"div");
+  function showPlace(){
+    const expected = item.places[select.value];
+    outcome.replaceChildren();
+    add(outcome,"strong",classification(expected));
+    outcome.append(" · Poincaré rank ");
+    math(add(outcome,"span"),"r="+expected.rank,"r = "+expected.rank);
+    outcome.append(" · "+expected.steps+(expected.steps === 1 ? " step" : " steps"));
+    body.replaceChildren();
+    add(body,"p",expected.answer || item.answer);
+    if(expected.transformation) showMatrix(body,"T",expected.transformation);
+    if(item.solution) showMatrix(body,"B",item.solution);
+  }
+  select.onchange = showPlace;
+  showPlace();
+}
+for(const {section,summary} of Object.values(groups)){
+  add(summary,"small",section.querySelectorAll("article").length+" examples");
+}
+library.onchange = ()=>{
+  const [id,point] = library.value.split("|");
+  library.value = "";
+  if(id === "simple") loadSimple();
+  else if(id) loadPublished(catalogue.find(item=>item.id===id),point);
+};
+
+// A portable system contains only visible inputs. A local draft also keeps
+// cells hidden by resizing and the last values of inactive controls.
+const draftKey = "pysolde.moser.draft.v1";
+const saved = byId("saved"), transferStatus = byId("transferStatus");
+const upload = byId("upload");
+const maxBytes = 256 * 1024;
+
+function snapshot(matrix){
+  const system = {version:1, family:family.value, place:place.value,
+    matrix:matrix.map(row => row.map(field => field.value))};
+  if(family.value !== "differential") system.parameter = parameter.value;
+  if(place.value === "polynomial") system.polynomial = byId("poly").value;
+  return system;
+}
+
+function notice(target, text, error=false){
+  target.classList.toggle("error",error);
+  target.textContent = text;
+}
+
+function saveDraft(){
+  const draft = {...snapshot(cells), size:rows.length, h:scalars.h, q:scalars.q,
+    poly:byId("poly").value, systemEntered};
+  try{
+    localStorage.setItem(draftKey, JSON.stringify(draft));
+    notice(saved, "System saved in this browser.");
+  }catch{
+    notice(saved, "Autosave unavailable. Use Save system to keep your changes.", true);
+  }
+}
+
+function loadSystem(data, local=false){
+  // Validate the entire document before changing the live editor. Incomplete
+  // expressions are valid drafts. Python checks the maths only on Run.
+  const field = s => typeof s === "string" && !/[\r\n]/.test(s);
+  if(data?.version !== 1) throw Error("Expected a version 1 Pysolde system.");
+  const {family:kind, matrix, place:point} = data;
+  if(!field(kind) || !Object.hasOwn(settings,kind) || !settings[kind][1].includes(point))
+    throw Error("Unsupported system or place.");
+  const n = matrix?.length;
+  if(!Array.isArray(matrix) || ![2,3,4].includes(n) ||
+      !matrix.every(row => Array.isArray(row) && row.length === n && row.every(field)))
+    throw Error("Use a square matrix of size 2 to 4 with each entry in quotes.");
+  if(kind !== "differential" && !field(data.parameter)) throw Error("Expected a parameter string.");
+  if(point === "polynomial" && !field(data.polynomial)) throw Error("Expected a polynomial string.");
+  if(local){
+    if(n !== 4 || ![2,3,4].includes(data.size) || ![data.h,data.q,data.poly].every(field))
+      throw Error("Invalid draft.");
+    scalars.h = data.h;
+    scalars.q = data.q;
+    byId("poly").value = data.poly;
+  }
+  if(kind !== "differential") scalars[kind === "q" ? "q" : "h"] = data.parameter;
+  if(point === "polynomial") byId("poly").value = data.polynomial;
+  family.value = kind;
+  systemEntered = !local || (typeof data.systemEntered === "boolean"
+    ? data.systemEntered : matrix.some(row => row.some(value => value.trim() !== "0")));
+  updateFamily();
+  place.value = point;
+  updatePlace();
+  size.value = String(local ? data.size : n);
+  cells.forEach((row,i) => row.forEach((input,j) => input.value = matrix[i]?.[j] ?? "0"));
+  resize();
+}
+
+try{
+  const raw = localStorage.getItem(draftKey);
+  if(raw !== null){
+    loadSystem(JSON.parse(raw), true);
+    notice(saved, "Last system restored from this browser.");
+  }
+}catch{
+  notice(saved, "Could not restore a local system. Use Save system to keep your changes.", true);
+}
+storageReady = true;
+
+function importSystem(text){
+  try{
+    if(new Blob([text]).size > maxBytes) throw Error("Use a system file up to 256 KiB.");
+    const header = text.match(/^% PySOLDE: ([^\r\n]+)/);
+    const data = JSON.parse(header ? decodeURIComponent(header[1]) : text);
+    storageReady = false;
+    loadSystem(data);
+    saveDraft();
+    byId("reduction").open = true;
+    notice(transferStatus,header ? "System loaded from the PySOLDE comment. LaTeX edits are ignored." : "System loaded.");
+  }catch(error){
+    notice(transferStatus,error instanceof SyntaxError || error instanceof URIError ? "Choose a JSON or LaTeX file saved by PySOLDE." : error.message,true);
+  }finally{
+    storageReady = true;
+  }
+}
+
+byId("choose").onclick = () => upload.click();
+upload.onchange = async () => {
+  const file = upload.files[0];
+  upload.value = "";
+  if(!file || button.disabled) return;
+  busy(true);
+  try{
+    if(file.size > maxBytes) return notice(transferStatus,"Use a system file up to 256 KiB.",true);
+    importSystem(await file.text());
+  }catch{
+    notice(transferStatus,"Could not read this file.",true);
+  }finally{
+    busy(false);
+  }
+};
+
+function systemLatex(data){
+  const tex = value => expressionTex(value).replace("\\displaystyle ", "");
+  const matrix = data.matrix.map(row => row.map(tex).join(" & ")).join(" \\\\\n");
+  const lines = [equations[data.family]];
+  if(data.family === "reciprocal") lines.push("t=\\frac{x}{1-hx}");
+  if(data.parameter !== undefined) lines.push((data.family === "q" ? "q=" : "h=")+tex(data.parameter));
+  const point = data.place === "polynomial" ? "p(x)="+tex(data.polynomial)
+    : data.place === "zero" ? "x=0" : "x=\\infty";
+  lines.push("A(x)=\\begin{pmatrix}\n"+matrix+"\n\\end{pmatrix}", "\\text{Place: }"+point);
+  // Keep exact input syntax for reloading without interpreting TeX commands.
+  return "% PySOLDE: "+encodeURIComponent(JSON.stringify(data))+"\n"+
+    lines.map(line => "\\["+line+"\\]").join("\n")+"\n";
+}
+byId("saveSystem").onclick = () => {
+  const data = snapshot(rows);
+  const format = byId("systemFormat").value;
+  let text;
+  try{
+    text = format === "tex" ? systemLatex(data) : JSON.stringify(data,null,2);
+  }catch{
+    return notice(transferStatus,"Complete the expressions for LaTeX or save the draft as JSON.",true);
+  }
+  if(new Blob([text]).size > maxBytes)
+    return notice(transferStatus,"System exceeds the 256 KiB file limit.",true);
+  notice(transferStatus,"");
+  downloadText(text,mimeTypes[format],"pysolde-"+data.family+"-"+data.place+"."+format);
+};
+
+byId("tryExample").onclick = event => {
+  if(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  if(button.disabled) return;
+  family.value = "differential";
+  size.value = "2";
+  updateFamily();
+  place.value = "zero";
+  updatePlace();
+  loadSimple();
+  if(location.hash !== "#moser") history.pushState(null,"","#moser");
+  showPage();
+};
+clear.addEventListener("click", () => {
+  systemEntered = false;
+  cells.flat().forEach(field => field.value = "0");
+  clearResult();
+  rows.flat().forEach(paint);
+  rows[0][0].focus();
+});
+grid.addEventListener("input",() => {
+  systemEntered = true;
+  clearResult();
+});
+grid.addEventListener("keydown",event => {
+  if(event.key === "Enter" && !button.disabled) run();
+});
+function run(){
+  byId("reduction").open = true;
+  systemEntered = true;
+  clearResult();
+  const values = rows.map(row => row.map(f =>
+    f.value.trim().replaceAll("^","**").replaceAll("−","-")));
+  if(values.flat().includes("")) return fail("Fill every entry. Use 0 for a zero entry.");
+  busy(true);
+  message.textContent = "Preparing reduction…";
+  worker.postMessage({matrix: values, family: family.value, place: place.value,
+    parameter: parameter.value, polynomial: byId("poly").value});
+}
+function fail(error){
+  message.className = "error";
+  message.textContent = error;
+  busy(false);
+}
+button.addEventListener("click", run);
+function showOutcome({output_analysis, step_count}){
+  // Broughton, Definition 4.1.1. The local Poincaré rank uses the normalized system.
+  const rank = output_analysis.poincare_rank;
+  if(rank === 0){
+    message.textContent = step_count === 0
+      ? "The system is of the first kind."
+      : "The system is regular singular and has been reduced to a system of the first kind.";
+    return;
+  }
+  const formula = document.createElement("span");
+  math(formula, "r=" + rank, "r = " + rank);
+  const description = step_count === 0
+    ? "The system is irregular singular and Moser-irreducible, with Poincaré rank "
+    : "The system is irregular singular and has been Moser-reduced to Poincaré rank ";
+  message.replaceChildren(description, formula, ".");
+}
+
+worker.addEventListener("error", event => {
+  if(button.disabled) fail(event.message);
+});
+worker.addEventListener("message", ({data}) => {
+  if(data.operation === "simplex") return;
+  if(data.error) return fail(data.error);
+  if(data.status){message.textContent = data.status; return;}
+  const {latex, ...r} = data.result;
+  for(const key of outputs){
+    const label = key === "reduced_matrix" ? "B" : "T";
+    const fallback = label + " = " + r[key].map(row => "[" + row.join(", ") + "]").join(" ");
+    math(byId(key), "\\displaystyle " + label + "(x)=" + latex[key], fallback);
+  }
+  showOutcome(r);
+  if(r.generic_parameters.length){
+    message.append(document.createElement("br"), "Generic parameters (" +
+      r.generic_parameters.join(", ") + "). Substitute special values and run again to check those cases.");
+  }
+  calculation = data.result;
+  updateExport();
+  results.hidden = false;
+  byId("record").hidden = false;
+  busy(false);
+});
+</script>
+<script src="navigation.js"></script>
+</html>
