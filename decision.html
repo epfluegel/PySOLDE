@@ -17,13 +17,15 @@
 <details class="card" id="simplex">
 <summary><span class="stepArrow" aria-hidden="true"></span><span class="card-title">Linear Programming</span></summary>
 <div class="content">
-<h2>Formulating the problem</h2>
-<p>How should a water authority divide a limited supply between households, farms and industry? Let <span data-tex="y_j">yⱼ</span> be the volume allocated to user group <span data-tex="j">j</span> and <span data-tex="c_j">cⱼ</span> the estimated benefit per cubic metre. The maximum total benefit is denoted by <span data-tex="V^*">V*</span>.</p>
+<details class="sample" id="lpProblem">
+<summary><h2>The maximisation problem</h2></summary>
+<p>Choose nonnegative activity levels <span data-tex="y_j">yⱼ</span> to maximise the total benefit. If each unit of activity <span data-tex="j">j</span> contributes <span data-tex="c_j">cⱼ</span>, the total benefit is <span data-tex="c^Ty">cᵀy</span>. Its maximum is</p>
 <div class="theory" data-tex="V^*=\max\{c^Ty : Ay\le b,\;y\ge 0\}.">V* = max {cᵀy : Ay ≤ b, y ≥ 0}.</div>
-<p>Each row of <span data-tex="A">A</span> describes how the allocations use a resource. The corresponding entry of <span data-tex="b">b</span> sets its limit. For example, total withdrawals cannot exceed the available water, and treatment costs cannot exceed the operating budget.</p>
+<p>Each row of <span data-tex="A">A</span> describes how much of one resource the activities use per unit. The corresponding entry of <span data-tex="b">b</span> gives the amount available.</p>
+</details>
 <details class="sample" id="waterExample">
 <summary><h2>Water allocation during a drought</h2></summary>
-<p>Suppose the authority has 100m³ of water and £160 for treatment. Each cubic metre supplied to households costs £2 to treat and provides an estimated benefit of £5. For farms, the corresponding figures are £1 and £3.</p>
+<p>How should a water authority divide a limited supply between households and farms? It has 100m³ of water and £160 for treatment. Each cubic metre supplied to households costs £2 to treat and provides an estimated benefit of £5. For farms, the corresponding figures are £1 and £3.</p>
 <p>Let <span data-tex="y_1">y₁</span> and <span data-tex="y_2">y₂</span> denote the volumes supplied to households and farms, respectively. The rows of <span data-tex="A">A</span> represent water use and treatment costs, in that order. The vector <span data-tex="b">b</span> gives the corresponding limits and <span data-tex="c">c</span> gives the benefit per cubic metre for each group.</p>
 <div class="sampleMatrices">
 <span data-tex="A=\begin{pmatrix}1&amp;1\\2&amp;1\end{pmatrix},">A = [[1, 1], [2, 1]],</span>
@@ -35,8 +37,10 @@
 <p>The optimal allocation supplies <b><span data-tex="\boldsymbol{y_1=60\mathbf{m}^3}">y₁ = 60m³</span> to households</b> and <b><span data-tex="\boldsymbol{y_2=40\mathbf{m}^3}">y₂ = 40m³</span> to farms</b>. It uses all the water and the full treatment budget, giving a total benefit of <span data-tex="\boldsymbol{V^*=\pounds 420}">V* = £420</span>.</p>
 <p><a id="tryWater" href="#decision/simplex">Try this allocation in the simplex calculator</a>.</p>
 </details>
-<h2>The simplex method</h2>
-<p>The simplex method moves between neighbouring vertices of the feasible region in search of a higher total benefit. PySOLDE supports primal and dual simplex calculations using exact arithmetic in Python.</p>
+<details class="sample" id="lpMethodPanel">
+<summary><h2>The simplex method</h2></summary>
+<p>The simplex method moves between neighbouring vertices of the feasible region in search of a higher objective value. Each pivot changes the basis and produces a new tableau. PySOLDE supports primal and dual simplex calculations using exact arithmetic in Python.</p>
+<p>Choose <b>Show details</b> to see the tableaux, <b>Step by step</b> to advance one pivot at a time, or <b>Interactive</b> to select a highlighted pivot yourself. Use <b>Undo Pivot</b> to try a different choice.</p>
 <form id="lpForm">
 <fieldset id="lpFields">
 <div class="settings">
@@ -77,6 +81,7 @@
 <textarea id="lpSource" rows="8" readonly aria-label="Simplex calculation source"></textarea>
 </details>
 </div>
+</details>
 </div></details>
 <details class="card" id="mc2">
 <summary><span class="stepArrow" aria-hidden="true"></span><span class="card-title">Multi-Criteria, Multiple-Constraint Linear Programming (MC² LP)</span></summary>
@@ -419,6 +424,7 @@ const simplexFeedback = (() => {
     if(fields.disabled) return;
     load(water);
     byId("simplex").open=true;
+    byId("lpMethodPanel").open=true;
     byId("lpForm").scrollIntoView({block:"start"});
   };
   byId("lpForm").onsubmit=event=>{

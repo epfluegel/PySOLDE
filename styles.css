@@ -226,3 +226,11 @@ header nav a:is(#symbolicLink,#decisionLink,#downloadsLink)[aria-current]{text-d
 .breadcrumb a{text-underline-offset:3px}
 .zoomed > .card:not(.focusedCard),.zoomed > p,.zoomed .toggleCards,.focusedCard > summary{display:none}
 .zoomed h1:focus{outline:none}
+
+#simplex > .content > .sample{margin-top:12px;padding:0;background:white;border:1px solid #d7e1ee;min-width:0}
+#simplex > .content > .sample:first-child{margin-top:0}
+#simplex > .content > .sample > summary{background:var(--wash);padding:12px 16px;border-radius:9px}
+#simplex > .content > .sample[open] > summary{border-radius:9px 9px 0 0}
+#simplex > .content > .sample > summary h2{margin:0;font-size:clamp(17px,2.4vw,21px)}
+#simplex > .content > .sample > :not(summary){margin-inline:clamp(8px,2vw,16px)}
+#simplex > .content > .sample[open]{padding-bottom:14px}

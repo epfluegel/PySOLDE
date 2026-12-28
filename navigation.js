@@ -40,6 +40,7 @@ function showPage(restorePanels=false){
     const step = byId(route === "decision" && id === "decisionGuide" ? "simplex" : id);
     if(step?.matches("details.card") && step.parentElement === byId(route)){
       step.open = true;
+      if(id === "simplex") byId("lpMethodPanel").open = true;
       step.querySelector("summary").focus({preventScroll:true});
       step.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"});
       return;
