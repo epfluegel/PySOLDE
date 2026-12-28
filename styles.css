@@ -218,3 +218,5 @@ header nav a:is(#symbolicLink,#decisionLink,#downloadsLink)[aria-current]{text-d
 #lpTrace .lpChoice:is(:hover,:focus-visible){background:#11675e;color:white}
 #lpSource{width:100%;padding:10px;font:14px/1.4 monospace;border:1px solid #96b6b0;border-radius:6px}
 #lpResult summary{cursor:pointer;color:#11675e}
+#decisionMath{container-type:inline-size;min-width:0}
+#decisionMath .katex-display{font-size:min(18px,4.7cqi)}

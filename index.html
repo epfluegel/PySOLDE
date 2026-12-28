@@ -25,7 +25,7 @@
 <a class="domain blue" href="decision.html">
 <small><b>PySOLDE</b> = <b>Py</b>thon <b>SOL</b>ver for <b>DE</b>cision Making</small>
 <h2>Multi-Criteria Decision Making</h2>
-<div class="formula" id="decisionMath" style="font-size:clamp(14px,3.2vw,18px)"></div>
+<div class="formula" id="decisionMath"></div>
 <p>Explore numerical methods for linear programming and multi-criteria decision making.</p>
 </a>
 </div>
@@ -37,8 +37,8 @@
 <script src="katex.js"></script>
 <script src="common.js"></script>
 <script>math(document.getElementById("symbolicMath"), String.raw`\delta(Y) = A\phi(Y)`, "δ(Y) = Aφ(Y)", true);
-math(document.getElementById("decisionMath"), String.raw`\min\{\lambda : Ay\leq\lambda Dy,\; y\gneqq 0\}`,
-  "min {λ : Ay ≤ λDy, y ≩ 0}", true);
+math(document.getElementById("decisionMath"), String.raw`\max\{v^TC^Ty : Ay\le Bu,\;y\ge 0\}`,
+  "max {vᵀCᵀy : Ay ≤ Bu, y ≥ 0}", true);
 </script>
 <script src="navigation.js"></script>
 </html>
